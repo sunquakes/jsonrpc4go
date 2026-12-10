@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+## [v2.1.0] - 2026-12-10
+
+### Changed
+- `cmd/rpcgen` now generates a one-step constructor
+  `New<Client>(protocol string, server any) (*<Client>, error)` that calls
+  `jsonrpc4go.NewClient` for the configured service, plus
+  `Wrap<Client>(client.Client)` for reusing an existing client.
+
 ## [v2.0.0] - 2026-11-26
 
 ### Changed
