@@ -232,15 +232,25 @@ type IntRpcApi interface {
 go generate ./...
 ```
 ```go
-c, _ := jsonrpc4go.NewClient("IntRpc", "http", "127.0.0.1:3232")
-api := NewIntRpcApiClient(c) // 生成代码
-sum, err := api.Add(1, 6)    // 7, <nil>
+api, err := NewIntRpcApiClient("http", "127.0.0.1:3232") // 生成代码
+if err != nil {
+    panic(err)
+}
+sum, err := api.Add(1, 6) // 7, <nil>
 ```
 - 生成结果
 ```go
 type IntRpcApiClient struct{ c client.Client }
 
-func NewIntRpcApiClient(c client.Client) *IntRpcApiClient { return &IntRpcApiClient{c: c} }
+func NewIntRpcApiClient(protocol string, server any) (*IntRpcApiClient, error) {
+    c, err := jsonrpc4go.NewClient("IntRpc", protocol, server)
+    if err != nil {
+        return nil, err
+    }
+    return &IntRpcApiClient{c: c}, nil
+}
+
+func WrapIntRpcApiClient(c client.Client) *IntRpcApiClient { return &IntRpcApiClient{c: c} }
 
 func (p *IntRpcApiClient) Add(a, b int) (int, error) {
     return jsonrpc4go.Call[int](p.c, "Add", a, b)
@@ -265,6 +275,8 @@ var _ IntRpcApi = (*IntRpcApiClient)(nil) // 编译期契约
   - 未命名或 `_` 参数自动命名为 `aN`，相邻同类型参数会合并（`a, b int`）。
   - 只生成客户端。服务端仍是普通 struct 加 `s.Register(new(IntRpc))`，
     生成器在那里没有增益。
+  - `New...` 直接用 `(protocol, server)` 创建 JSON-RPC 客户端，一步即可；
+    需要复用已有 `client.Client` 时使用 `Wrap...`。
   - 可运行的 `go:generate` 示例见 [`examples/http/rpcgen`](examples/http/rpcgen)。
 
 ## 服务注册和发现

@@ -49,7 +49,9 @@ func TestRunGeneratesClient(t *testing.T) {
 		`"github.com/sunquakes/jsonrpc4go/v2"`,
 		`"github.com/sunquakes/jsonrpc4go/v2/client"`,
 		"type UserApiClient struct",
-		"func NewUserApiClient(c client.Client) *UserApiClient",
+		"func NewUserApiClient(protocol string, server any) (*UserApiClient, error)",
+		`c, err := jsonrpc4go.NewClient("IntRpc", protocol, server)`,
+		"func WrapUserApiClient(c client.Client) *UserApiClient",
 		"func (p *UserApiClient) Client() client.Client",
 		`func (p *UserApiClient) GetUser(id int) (UserInfo, error) {`,
 		`return jsonrpc4go.Call[UserInfo](p.c, "GetUser", id)`,
@@ -86,7 +88,9 @@ func TestRunWritesFileAndOverrides(t *testing.T) {
 	for _, want := range []string{
 		"package demov2",
 		"type TypedUser struct",
-		"func NewTypedUser(c client.Client) *TypedUser",
+		"func NewTypedUser(protocol string, server any) (*TypedUser, error)",
+		`c, err := jsonrpc4go.NewClient("Svc", protocol, server)`,
+		"func WrapTypedUser(c client.Client) *TypedUser",
 		`// GetUser calls "Svc/GetUser".`,
 		"var _ UserApi = (*TypedUser)(nil)",
 	} {
