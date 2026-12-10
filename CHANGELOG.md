@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [v2.1.0] - 2026-12-10
+
 ### Changed
 - `cmd/rpcgen` now generates a one-step constructor
   `New<Client>(protocol string, server any) (*<Client>, error)` that calls
