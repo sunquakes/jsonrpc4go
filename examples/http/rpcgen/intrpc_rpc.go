@@ -12,8 +12,17 @@ type IntRpcApiClient struct {
 	c client.Client
 }
 
-// NewIntRpcApiClient wraps a JSON-RPC client with typed methods for the "IntRpc" service.
-func NewIntRpcApiClient(c client.Client) *IntRpcApiClient {
+// NewIntRpcApiClient creates a JSON-RPC client for the "IntRpc" service and wraps it with typed methods.
+func NewIntRpcApiClient(protocol string, server any) (*IntRpcApiClient, error) {
+	c, err := jsonrpc4go.NewClient("IntRpc", protocol, server)
+	if err != nil {
+		return nil, err
+	}
+	return &IntRpcApiClient{c: c}, nil
+}
+
+// WrapIntRpcApiClient wraps an existing JSON-RPC client with typed methods for the "IntRpc" service.
+func WrapIntRpcApiClient(c client.Client) *IntRpcApiClient {
 	return &IntRpcApiClient{c: c}
 }
 

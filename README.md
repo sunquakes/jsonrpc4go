@@ -237,15 +237,25 @@ type IntRpcApi interface {
 go generate ./...
 ```
 ```go
-c, _ := jsonrpc4go.NewClient("IntRpc", "http", "127.0.0.1:3232")
-api := NewIntRpcApiClient(c) // generated
-sum, err := api.Add(1, 6)    // 7, <nil>
+api, err := NewIntRpcApiClient("http", "127.0.0.1:3232") // generated
+if err != nil {
+    panic(err)
+}
+sum, err := api.Add(1, 6) // 7, <nil>
 ```
 - Generated code
 ```go
 type IntRpcApiClient struct{ c client.Client }
 
-func NewIntRpcApiClient(c client.Client) *IntRpcApiClient { return &IntRpcApiClient{c: c} }
+func NewIntRpcApiClient(protocol string, server any) (*IntRpcApiClient, error) {
+    c, err := jsonrpc4go.NewClient("IntRpc", protocol, server)
+    if err != nil {
+        return nil, err
+    }
+    return &IntRpcApiClient{c: c}, nil
+}
+
+func WrapIntRpcApiClient(c client.Client) *IntRpcApiClient { return &IntRpcApiClient{c: c} }
 
 func (p *IntRpcApiClient) Add(a, b int) (int, error) {
     return jsonrpc4go.Call[int](p.c, "Add", a, b)
@@ -272,6 +282,8 @@ var _ IntRpcApi = (*IntRpcApiClient)(nil) // compile-time contract
     type are grouped (`a, b int`).
   - Only client code is generated. Servers stay ordinary structs registered
     with `s.Register(new(IntRpc))`; a generator adds nothing there.
+  - `New...` creates the JSON-RPC client from `(protocol, server)` so one call
+    is enough; use `Wrap...` to reuse an existing `client.Client`.
   - See [`examples/http/rpcgen`](examples/http/rpcgen) for a runnable
     `go:generate` setup.
 
